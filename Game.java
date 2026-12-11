@@ -1,11 +1,11 @@
-/**
- * Game — iCode кампусын текст адал явдал.
- * Өрөөнүүдийг үүсгэж холбоно, тоглогч аль өрөөнд байгааг санана.
- */
+
+import java.util.ArrayList;
+
 public class Game {
     private Room currentRoom;
+    private Parser parser;
+    private ArrayList<Item> bag;
 
-    /** Газрын зургийг үүсгээд гудамжнаас эхэлнэ. */
     public Game() {
         Room outside = new Room("гудамжинд");
         Room lobby = new Room("iCode Академийн лоббид");
@@ -25,20 +25,85 @@ public class Game {
         library.setExit("west", classroom);
         cafe.setExit("north", lobby);
 
+        classroom.addItem(new Item("ном"));
+        classroom.addItem(new Item("маркер"));
+        lab.addItem(new Item("ноутбук"));
+        cafe.addItem(new Item("түлхүүр"));
+
         currentRoom = outside;
+        parser = new Parser();
+        bag = new ArrayList<>();
     }
 
-    /** Одоо байгаа өрөө. */
     public Room getCurrentRoom() {
         return currentRoom;
     }
 
-    /**
-     * direction зүгт явна. Гарц байвал шилжээд шинэ өрөөний урт тайлбарыг,
-     * үгүй бол "Тэр зүгт гарц алга!" буцаана.
-     * TODO: currentRoom.getExit-ээр хөрш өрөөг ав.
-     */
     public String goRoom(String direction) {
-        return "Тэр зүгт гарц алга!";
+        Room next = currentRoom.getExit(direction);
+
+        if (next == null) {
+            return "Тэр зүгт гарц алга!";
+        }
+
+        currentRoom = next;
+        return currentRoom.getLongDescription();
+    }
+
+    public String play(String line) {
+        return processCommand(parser.parse(line));
+    }
+
+    public boolean carries(String name) {
+        for (Item item : bag) {
+            if (item.getName().equals(name)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public String takeItem(String name) {
+        Item item = currentRoom.removeItem(name);
+
+        if (item == null) {
+            return "Энд тийм зүйл алга!";
+        }
+
+        bag.add(item);
+        return "Авлаа: " + name;
+    }
+
+    public String processCommand(Command command) {
+        if (command == null || command.getCommandWord() == null) {
+            return "Юу хийх вэ?";
+        }
+
+        String word = command.getCommandWord();
+
+        if (word.equals("go")) {
+            if (!command.hasSecondWord()) {
+                return "Хаашаа явах вэ?";
+            }
+            return goRoom(command.getSecondWord());
+        }
+
+        if (word.equals("look")) {
+            return currentRoom.getLongDescription();
+        }
+
+        if (word.equals("take")) {
+            if (!command.hasSecondWord()) {
+                return "Энд тийм зүйл алга!";
+            }
+            return takeItem(command.getSecondWord());
+        }
+
+        if (word.equals("quit")) {
+            return "Баяртай!";
+        }
+
+        return "Ийм команд мэдэхгүй: " + word;
     }
 }
+

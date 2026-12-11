@@ -37,4 +37,54 @@ public class GameTest {
         String text = game.goRoom("east");
         assertEquals("Чи номын санд байна.\nГарц: west", text);
     }
+
+    @Test
+    public void playGoEast() {
+        assertEquals("Чи iCode Академийн лоббид байна.\nГарц: north east south west",
+                game.play("go east"));
+    }
+
+    @Test
+    public void goWithoutDirectionAsks() {
+        assertEquals("Хаашаа явах вэ?", game.play("go"));
+    }
+
+    @Test
+    public void emptyLineAsks() {
+        assertEquals("Юу хийх вэ?", game.play(""));
+    }
+
+    @Test
+    public void unknownCommandIsNamed() {
+        assertEquals("Ийм команд мэдэхгүй: dance", game.play("dance"));
+    }
+
+    @Test
+    public void quitSaysGoodbye() {
+        assertEquals("Баяртай!", game.play("quit"));
+    }
+
+    @Test
+    public void lookShowsTheItems() {
+        game.play("go east");
+        game.play("go north");
+        assertEquals("Чи ангид байна.\nГарц: east south\nЭд зүйл: ном маркер",
+                game.play("look"));
+    }
+
+    @Test
+    public void takeMovesTheItemIntoTheBag() {
+        game.play("go east");
+        game.play("go north");
+        assertEquals("Авлаа: ном", game.play("take ном"));
+        assertTrue(game.carries("ном"));
+        assertEquals("Чи ангид байна.\nГарц: east south\nЭд зүйл: маркер",
+                game.play("look"));
+    }
+
+    @Test
+    public void takeMissingItem() {
+        assertEquals("Энд тийм зүйл алга!", game.play("take ном"));
+        assertFalse(game.carries("ном"));
+    }
 }
